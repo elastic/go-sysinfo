@@ -29,7 +29,8 @@ import (
 // parseKeyValue parses key/val pairs separated by the provided separator from
 // each line in content and invokes the callback. White-space is trimmed from
 // val. Empty lines are ignored. All non-empty lines must contain the separator
-// otherwise an error is returned.
+// otherwise an error is returned. Parsing stops at the first error returned by
+// the callback and that error is returned.
 func parseKeyValue(content []byte, separator byte, callback func(key, value []byte) error) error {
 	var line []byte
 
@@ -44,7 +45,9 @@ func parseKeyValue(content []byte, separator byte, callback func(key, value []by
 			return fmt.Errorf("separator %q not found", separator)
 		}
 
-		callback(key, bytes.TrimSpace(value))
+		if err := callback(key, bytes.TrimSpace(value)); err != nil {
+			return err
+		}
 	}
 
 	return nil

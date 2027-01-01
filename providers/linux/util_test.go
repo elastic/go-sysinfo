@@ -18,6 +18,7 @@
 package linux
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -75,6 +76,22 @@ func TestParseKeyValueEOL(t *testing.T) {
 		{"State", "S (sleeping)"},
 		{"Uid", "1000\t1000\t1000\t1000"},
 	}, vals)
+}
+
+func TestParseKeyValueCallbackError(t *testing.T) {
+	errStop := errors.New("stop")
+	var keys []string
+	err := parseKeyValue([]byte(
+		"Name:	zsh\nUmask:	0022\nState:	S (sleeping)\n",
+	), ':', func(key, _ []byte) error {
+		keys = append(keys, string(key))
+		if string(key) == "Umask" {
+			return errStop
+		}
+		return nil
+	})
+	assert.ErrorIs(t, err, errStop)
+	assert.Equal(t, []string{"Name", "Umask"}, keys)
 }
 
 // from cat /proc/$$/status
