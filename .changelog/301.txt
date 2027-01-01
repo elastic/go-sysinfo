@@ -1,0 +1,3 @@
+```release-note:bug
+linux: Return errors from parsing `/proc` key-value files instead of silently ignoring them. Invalid values in `/proc/meminfo`, `/proc/vmstat` or `/proc/[pid]/status` no longer produce zeroed or wrapped-around results with a nil error.
+```
